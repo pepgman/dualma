@@ -1,0 +1,42 @@
+{
+  "SPY Enhanced + protecci\u00f3n": {
+    "total_return_pct": 38.85,
+    "cagr_pct": 6.83,
+    "max_drawdown_pct": 21.23,
+    "sharpe_ratio": 0.554,
+    "total_trades": 25,
+    "win_rate": 36.0,
+    "profit_factor": 0.22,
+    "final_capital": 13884.5
+  },
+  "SPY Enhanced SIN protecci\u00f3n": {
+    "total_return_pct": 52.67,
+    "cagr_pct": 8.89,
+    "max_drawdown_pct": 25.56,
+    "sharpe_ratio": 0.574,
+    "total_trades": 25,
+    "win_rate": 36.0,
+    "profit_factor": 0.22,
+    "final_capital": 15266.79
+  },
+  "Momentum Multi Top 3": {
+    "total_return_pct": -5.98,
+    "cagr_pct": -1.23,
+    "max_drawdown_pct": 9.25,
+    "sharpe_ratio": -0.552,
+    "total_trades": 107,
+    "win_rate": 36.45,
+    "profit_factor": 0.71,
+    "final_capital": 9401.58
+  },
+  "Momentum Single Ticker": {
+    "total_return_pct": -12.95,
+    "cagr_pct": -2.75,
+    "max_drawdown_pct": 12.95,
+    "sharpe_ratio": -0.884,
+    "total_trades": 25,
+    "win_rate": 36.0,
+    "profit_factor": 0.28,
+    "final_capital": 8704.65
+  }
+}

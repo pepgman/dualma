@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPY Enhanced Live</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0e14;
+    --surface: #111820;
+    --surface2: #1a2230;
+    --border: #2a3545;
+    --text: #c5cdd8;
+    --text-dim: #6b7a8d;
+    --accent: #00d4aa;
+    --accent-dim: #00d4aa33;
+    --red: #ff4757;
+    --red-dim: #ff475733;
+    --yellow: #ffa502;
+    --yellow-dim: #ffa50233;
+    --blue: #4a9eff;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────────── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .header h1 {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+  .header .mode {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: var(--yellow-dim);
+    color: var(--yellow);
+    font-weight: 600;
+  }
+  .header .connected {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .header .disconnected {
+    background: var(--red-dim);
+    color: var(--red);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .refresh-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* ── GRID ───────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin: 1px;
+  }
+  .grid > * {
+    background: var(--surface);
+    padding: 20px;
+  }
+
+  /* ── CARDS ──────────────────────────────────── */
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .label {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .stat-row .val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .positive { color: var(--accent); }
+  .negative { color: var(--red); }
+  .neutral { color: var(--text); }
+
+  /* ── POSITION CARD ──────────────────────────── */
+  .position-box {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    background: var(--surface2);
+    margin-top: 8px;
+  }
+  .position-ticker {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .position-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .position-pnl {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .no-position {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 20px 0;
+    text-align: center;
+  }
+
+  /* ── TABLE ──────────────────────────────────── */
+  .full-width {
+    grid-column: 1 / -1;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:hover td { background: var(--surface2); }
+
+  /* ── EVENTS ─────────────────────────────────── */
+  .event-row {
+    display: flex;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .event-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 65px;
+  }
+  .event-level {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    min-width: 50px;
+  }
+  .event-level.INFO { color: var(--blue); }
+  .event-level.TRADE { color: var(--accent); }
+  .event-level.WARNING { color: var(--yellow); }
+  .event-level.ERROR { color: var(--red); }
+  .event-text { color: var(--text); }
+  .events-scroll {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  /* ── BUTTON ─────────────────────────────────── */
+  .btn-close {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 16px;
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 12px;
+  }
+  .btn-close:hover { background: var(--red); color: #fff; }
+
+  /* ── SCORE BAR ──────────────────────────────── */
+  .score-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SPY ENHANCED LIVE</h1>
+  <div class="header-right">
+    <span class="refresh-info" id="refresh-info">—</span>
+    <span class="mode" id="mode-badge">—</span>
+    <span class="mode" id="tws-badge">—</span>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Capital & Account -->
+  <div>
+    <div class="card-title">Capital</div>
+    <div class="stat-value" id="capital">—</div>
+    <div class="stat-label">Capital virtual</div>
+    <div style="margin-top:14px">
+      <div class="stat-row">
+        <span class="label">Account value</span>
+        <span class="val" id="account-val">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">PnL total</span>
+        <span class="val" id="total-pnl">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Trades</span>
+        <span class="val" id="total-trades">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticker del día -->
+  <div>
+    <div class="card-title">Ticker del día</div>
+    <div class="stat-value" id="today-ticker" style="color:var(--blue)">—</div>
+    <div class="stat-label" id="today-score-label">Score D-1</div>
+    <div class="score-bar"><div class="score-bar-fill" id="score-fill" style="width:0%"></div></div>
+    <div style="margin-top:14px">
+      <div class="stat-row">
+        <span class="label">Barras</span>
+        <span class="val" id="bar-count">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Precio actual</span>
+        <span class="val" id="current-price">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Último ATR</span>
+        <span class="val" id="last-atr">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div>
+    <div class="card-title">Estadísticas</div>
+    <div class="stat-row">
+      <span class="label">Win rate</span>
+      <span class="val" id="win-rate">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Ganadores</span>
+      <span class="val positive" id="wins">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Perdedores</span>
+      <span class="val negative" id="losses">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Mejor trade</span>
+      <span class="val" id="best-trade">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Peor trade</span>
+      <span class="val" id="worst-trade">—</span>
+    </div>
+  </div>
+
+  <!-- Posición abierta -->
+  <div class="full-width">
+    <div class="card-title">Posición abierta</div>
+    <div id="position-container">
+      <div class="no-position">Sin posición abierta</div>
+    </div>
+  </div>
+
+  <!-- Trade history -->
+  <div class="full-width">
+    <div class="card-title">Historial de trades</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Ticker</th><th>Entry</th><th>Exit</th>
+            <th>Shares</th><th>PnL Net</th><th>Razón</th>
+          </tr>
+        </thead>
+        <tbody id="trades-body">
+          <tr><td colspan="7" style="text-align:center;color:var(--text-dim)">Sin trades</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Eventos -->
+  <div class="full-width">
+    <div class="card-title">Eventos recientes</div>
+    <div class="events-scroll" id="events-container">
+      <div style="color:var(--text-dim);font-size:12px">Cargando...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = window.location.origin;
+let refreshCount = 0;
+
+async function fetchJSON(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+function fmt$(v) {
+  if (v == null) return '—';
+  const n = parseFloat(v);
+  return (n >= 0 ? '+' : '') + '$' + n.toFixed(2);
+}
+
+function pnlClass(v) {
+  if (v == null) return 'neutral';
+  return parseFloat(v) >= 0 ? 'positive' : 'negative';
+}
+
+async function refresh() {
+  refreshCount++;
+  const now = new Date().toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('refresh-info').textContent = `#${refreshCount} ${now}`;
+
+  // Status
+  const status = await fetchJSON(`${API}/api/status`);
+  if (status) {
+    document.getElementById('mode-badge').textContent = status.paper_mode ? 'PAPER' : 'REAL';
+    document.getElementById('mode-badge').className = 'mode';
+
+    const twsBadge = document.getElementById('tws-badge');
+    twsBadge.textContent = status.tws_connected ? 'TWS OK' : 'TWS OFF';
+    twsBadge.className = 'mode ' + (status.tws_connected ? 'connected' : 'disconnected');
+
+    document.getElementById('capital').textContent = '$' + (status.virtual_capital || 0).toLocaleString('en-US', {minimumFractionDigits:2});
+    document.getElementById('account-val').textContent = '$' + (status.account_value || 0).toLocaleString('en-US', {minimumFractionDigits:2});
+
+    // Strategy status
+    const st = status.strategy || {};
+    document.getElementById('today-ticker').textContent = st.ticker || '—';
+    document.getElementById('today-score-label').textContent = st.score ? `Score: ${st.score}` : 'Score D-1';
+    document.getElementById('score-fill').style.width = st.score ? (st.score * 100) + '%' : '0%';
+    document.getElementById('bar-count').textContent = st.bars || '0';
+    document.getElementById('current-price').textContent = st.current_price ? '$' + st.current_price.toFixed(2) : '—';
+    document.getElementById('last-atr').textContent = st.last_atr ? st.last_atr.toFixed(4) : '—';
+
+    // Positions
+    const pc = document.getElementById('position-container');
+    if (st.positions && st.positions.length > 0) {
+      pc.innerHTML = st.positions.map(p => {
+        const unrealized = p.entry ? ((st.current_price || p.entry) - p.entry) * p.shares : 0;
+        const cls = pnlClass(unrealized);
+        return `<div class="position-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div>
+              <span class="position-ticker">${p.ticker}</span>
+              <span class="position-meta">&nbsp;×${p.shares} @${p.entry.toFixed(2)}</span>
+            </div>
+            <div class="position-pnl ${cls}">${fmt$(unrealized)}</div>
+          </div>
+          <div class="position-meta" style="margin-top:6px">
+            Stop: $${p.stop.toFixed(2)} (initial: $${p.initial_stop.toFixed(2)})
+          </div>
+          <button class="btn-close" onclick="manualClose()">CERRAR POSICIÓN</button>
+        </div>`;
+      }).join('');
+    } else {
+      pc.innerHTML = '<div class="no-position">Sin posición abierta</div>';
+    }
+  }
+
+  // Stats
+  const stats = await fetchJSON(`${API}/api/trades/stats`);
+  if (stats) {
+    document.getElementById('total-pnl').textContent = fmt$(stats.total_pnl);
+    document.getElementById('total-pnl').className = 'val ' + pnlClass(stats.total_pnl);
+    document.getElementById('total-trades').textContent = stats.total_trades || 0;
+    document.getElementById('win-rate').textContent = (stats.win_rate || 0) + '%';
+    document.getElementById('wins').textContent = stats.wins || 0;
+    document.getElementById('losses').textContent = stats.losses || 0;
+    document.getElementById('best-trade').textContent = fmt$(stats.best_trade);
+    document.getElementById('best-trade').className = 'val ' + pnlClass(stats.best_trade);
+    document.getElementById('worst-trade').textContent = fmt$(stats.worst_trade);
+    document.getElementById('worst-trade').className = 'val ' + pnlClass(stats.worst_trade);
+  }
+
+  // Trades
+  const trades = await fetchJSON(`${API}/api/trades?n=20`);
+  const tbody = document.getElementById('trades-body');
+  if (trades && trades.length > 0) {
+    tbody.innerHTML = trades.map(t => {
+      const cls = pnlClass(t.pnl_net);
+      return `<tr>
+        <td>${t.date_entry || ''}</td>
+        <td style="color:var(--blue);font-weight:600">${t.ticker}</td>
+        <td>$${(t.entry_price||0).toFixed(2)}</td>
+        <td>${t.exit_price ? '$'+t.exit_price.toFixed(2) : '—'}</td>
+        <td>${t.shares}</td>
+        <td class="${cls}">${t.pnl_net != null ? fmt$(t.pnl_net) : '—'}</td>
+        <td>${t.exit_reason || t.status}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">Sin trades</td></tr>';
+  }
+
+  // Events
+  const events = await fetchJSON(`${API}/api/events?n=30`);
+  const ec = document.getElementById('events-container');
+  if (events && events.length > 0) {
+    ec.innerHTML = events.map(e => {
+      const t = e.created_at ? e.created_at.split(' ')[1] || '' : '';
+      return `<div class="event-row">
+        <span class="event-time">${t.substring(0,8)}</span>
+        <span class="event-level ${e.level}">${e.level}</span>
+        <span class="event-text">${e.event}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+async function manualClose() {
+  if (!confirm('¿Cerrar todas las posiciones?')) return;
+  await fetch(`${API}/api/manual/close`, {method:'POST'});
+  setTimeout(refresh, 1000);
+}
+
+// Auto-refresh every 5 seconds
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
